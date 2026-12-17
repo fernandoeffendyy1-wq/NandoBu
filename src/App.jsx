@@ -157,7 +157,7 @@ function AuthScreen() {
   async function submit(e) {
     e.preventDefault(); setBusy(true); setError(""); setMessage("");
     const result = mode === "signup"
-      ? await supabase.auth.signUp({ email, password })
+      ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } })
       : await supabase.auth.signInWithPassword({ email, password });
     setBusy(false);
     if (result.error) setError(result.error.message);
