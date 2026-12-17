@@ -19,7 +19,7 @@ const nav = [
 ];
 const money = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(n || 0));
 const dateLabel = (value) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
-const mapTransaction = (row) => ({ id: row.id, title: row.title, category: row.category, date: dateLabel(row.occurred_at), amount: Number(row.amount), type: row.kind, icon: row.kind === "income" ? "↗" : "•" });
+const mapTransaction = (row) => ({ id: row.id, title: row.title, category: row.category, date: dateLabel(row.occurred_at), dateISO: row.occurred_at, amount: Number(row.amount), type: row.kind, icon: row.kind === "income" ? "↗" : "•" });
 const mapTask = (row) => ({ id: row.id, title: row.title, done: row.status === "done", status: row.status, due: row.due_at ? dateLabel(row.due_at) : "Tanpa tenggat" });
 
 function App() {
@@ -70,6 +70,16 @@ function App() {
     }
     loadData();
     return () => { cancelled = true; };
+  }, [session?.user?.id]);
+
+  useEffect(() => {
+    if (!session?.user?.id) return;
+    const channel = supabase.channel("nando-transactions-" + session.user.id)
+      .on("postgres_changes", { event: "*", schema: "public", table: "transactions", filter: "user_id=eq." + session.user.id }, async () => {
+        const { data, error } = await supabase.from("transactions").select("*").order("occurred_at", { ascending: false });
+        if (!error) setTransactions((data || []).map(mapTransaction));
+      }).subscribe();
+    return () => { supabase.removeChannel(channel); };
   }, [session?.user?.id]);
 
   const totals = useMemo(() => transactions.reduce((a, t) => {
@@ -141,7 +151,7 @@ function App() {
             active === "Transaksi" ? <Transactions transactions={transactions} onAdd={() => setShowForm(true)} /> :
             active === "To-do list" ? <Todo tasks={tasks} onToggle={toggleTask} newTask={newTask} setNewTask={setNewTask} onAdd={addTask} /> :
             active === "Kanban" ? <Kanban tasks={tasks} /> :
-            active === "Kalender" ? <Calendar transactions={transactions} tasks={tasks} /> : active === "Investasi" ? <Investment userId={session.user.id} /> : <Analytics totals={totals} balance={balance} />}
+            active === "Kalender" ? <Calendar transactions={transactions} tasks={tasks} /> : active === "Investasi" ? <Investment userId={session.user.id} /> : <Analytics transactions={transactions} totals={totals} balance={balance} />}
         </div>
       </main>
       {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><form className="modal" onSubmit={addTransaction} onClick={e => e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CATAT KEUANGAN</span><h2>Transaksi baru</h2></div><button type="button" className="icon-btn" onClick={() => setShowForm(false)}><X size={19}/></button></div><div className="type-switch"><button type="button" className={form.type === "expense" ? "selected expense" : ""} onClick={() => setForm({...form,type:"expense"})}>Pengeluaran</button><button type="button" className={form.type === "income" ? "selected income" : ""} onClick={() => setForm({...form,type:"income"})}>Pemasukan</button></div><label>Nama transaksi<input autoFocus required placeholder="Contoh: Makan siang" value={form.title} onChange={e => setForm({...form,title:e.target.value})}/></label><label>Nominal (Rp)<input type="number" min="1" required placeholder="0" value={form.amount} onChange={e => setForm({...form,amount:e.target.value})}/></label><label>Kategori<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Kebutuhan</option><option>Tagihan</option><option>Transportasi</option><option>Hiburan</option><option>Kesehatan</option><option>Pendidikan</option><option>Investasi</option><option>Pemasukan</option></select></label><button className="primary-btn full-btn" type="submit"><Plus size={17}/> Simpan transaksi</button></form></div>}
@@ -180,6 +190,52 @@ function Stat({title,value,note,icon:Icon,tone,trend}) { return <div className="
 function Transactions({transactions,onAdd}) { return <div className="panel page-panel"><div className="panel-heading"><div><h3>Semua transaksi</h3><p>Catatan pemasukan dan pengeluaran tersimpan</p></div><button className="primary-btn" onClick={onAdd}><Plus size={16}/> Transaksi baru</button></div><div className="table-wrap"><table><thead><tr><th>TRANSAKSI</th><th>KATEGORI</th><th>TANGGAL</th><th>NOMINAL</th></tr></thead><tbody>{transactions.map(t=><tr key={t.id}><td><b>{t.title}</b></td><td>{t.category}</td><td>{t.date}</td><td className={t.type==="income"?"positive":"amount"}>{t.type==="income"?"+":"−"}{money(t.amount)}</td></tr>)}</tbody></table>{!transactions.length&&<p className="empty-state">Belum ada transaksi.</p>}</div></div>; }
 function Todo({tasks,onToggle,newTask,setNewTask,onAdd}) { return <div className="panel page-panel"><div className="panel-heading"><div><h3>Fokus hari ini</h3><p>Tugas disimpan di database akunmu.</p></div><span className="task-badge">{tasks.filter(t=>t.done).length} dari {tasks.length} selesai</span></div><form className="task-create" onSubmit={onAdd}><input aria-label="Tugas baru" placeholder="Tulis tugas keuangan baru..." value={newTask} onChange={e=>setNewTask(e.target.value)}/><button className="primary-btn" type="submit"><Plus size={15}/> Tambah tugas</button></form><div className="task-list large">{tasks.map(t=><button className="task-row" key={t.id} onClick={()=>onToggle(t)}><span className={t.done?"task-check checked":"task-check"}>{t.done&&<Check size={12}/>}</span><span className={t.done?"task-title completed":"task-title"}>{t.title}<small><Clock3 size={12}/>{t.due}</small></span></button>)}</div>{!tasks.length&&<p className="empty-state">Belum ada tugas. Tambahkan tugas pertamamu.</p>}</div>; }
 function Kanban({tasks}) { const cols=[["Perlu dilakukan",tasks.filter(t=>!t.done)],["Selesai",tasks.filter(t=>t.done)]]; return <div className="kanban-grid">{cols.map(([name,cards],i)=><div className="kanban-column" key={name}><div className="kanban-title"><span><i className={`kanban-dot dot-${i}`}/>{name}</span><b>{cards.length}</b></div>{cards.map(c=><div className="kanban-card" key={c.id}><span className="eyebrow">KEUANGAN PRIBADI</span><b>{c.title}</b><small><CalendarDays size={13}/> {c.due}</small></div>)}{!cards.length&&<p className="empty-state">Belum ada kartu.</p>}</div>)}</div>; }
-function Calendar({transactions,tasks}) { const entries=[...transactions.map(t=>({id:"t"+t.id,title:t.title,date:t.date})),...tasks.map(t=>({id:"k"+t.id,title:t.title,date:t.due}))]; return <div className="panel page-panel"><div className="panel-heading"><div><h3>Aktivitas keuangan</h3><p>Catatan dan tugas dari database akunmu</p></div></div><div className="calendar-events">{entries.map(e=><div className="calendar-event" key={e.id}><CalendarDays size={16}/><span><b>{e.title}</b><small>{e.date}</small></span></div>)}{!entries.length&&<p className="empty-state">Belum ada aktivitas.</p>}</div></div>; }
-function Analytics({totals,balance}) { return <><div className="stats-grid"><Stat title="Saldo bersih" value={money(balance)} note="Pemasukan dikurangi pengeluaran" icon={Wallet} tone="dark" trend="Saat ini"/><Stat title="Pemasukan" value={money(totals.income)} note="Total tercatat" icon={ArrowDownRight} tone="green" trend="Masuk"/><Stat title="Pengeluaran" value={money(totals.expense)} note="Total tercatat" icon={ArrowUpRight} tone="orange" trend="Keluar"/><Stat title="Rasio tabungan" value={totals.income?Math.round(balance/totals.income*100)+"%":"0%"} note="Dari total pemasukan" icon={PiggyBank} tone="purple" trend="Analisis"/></div><div className="panel page-panel"><h3>Insight dasar</h3><p className="chart-caption">Rasio tabungan adalah saldo bersih dibagi total pemasukan. Gunakan sebagai indikator sederhana, bukan rekomendasi investasi.</p></div></>; }
+function monthKey(date) { const d = new Date(date); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); }
+function Calendar({transactions,tasks}) {
+ const [month,setMonth]=useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
+ const year=month.getFullYear(),m=month.getMonth(),days=new Date(year,m+1,0).getDate(),offset=(new Date(year,m,1).getDay()+6)%7;
+ const key=year+"-"+String(m+1).padStart(2,"0");
+ const tx=transactions.filter(t=>t.dateISO&&monthKey(t.dateISO)===key);
+ const income=tx.filter(t=>t.type==="income").reduce((a,t)=>a+t.amount,0);
+ const expense=tx.filter(t=>t.type==="expense").reduce((a,t)=>a+t.amount,0);
+ const byDay=tx.reduce((a,t)=>{const d=new Date(t.dateISO).getDate();(a[d] ||= {income:0,expense:0,items:[]});a[d][t.type]+=t.amount;a[d].items.push(t);return a;},{});
+ const monthTasks=tasks.filter(t=>t.due!=="Tanpa tenggat");
+ const label=new Intl.DateTimeFormat("id-ID",{month:"long",year:"numeric"}).format(month);
+ return <div className="month-page">
+  <section className="month-summary">
+   <div className="month-summary-head"><div><span className="eyebrow">RINGKASAN BULANAN</span><h2>{label}</h2></div><div className="month-nav"><button onClick={()=>setMonth(new Date(year,m-1,1))} aria-label="Bulan sebelumnya">‹</button><button onClick={()=>setMonth(new Date())}>Hari ini</button><button onClick={()=>setMonth(new Date(year,m+1,1))} aria-label="Bulan berikutnya">›</button></div></div>
+   <div className="month-kpis"><div><small>Total pendapatan</small><b className="positive">{money(income)}</b></div><div><small>Total pengeluaran</small><b className="negative">{money(expense)}</b></div><div><small>Margin bersih</small><b className={income-expense>=0?"positive":"negative"}>{money(income-expense)}</b></div></div>
+   <p className="chart-caption">Margin bersih = pendapatan dikurangi pengeluaran. Hanya transaksi yang tercatat pada bulan ini yang dihitung.</p>
+  </section>
+  <section className="panel page-panel"><div className="panel-heading"><div><h3>Kalender arus kas</h3><p>Pilih tanggal untuk melihat pemasukan dan pengeluaran hari tersebut.</p></div></div>
+   <div className="finance-calendar"><div className="finance-weekdays">{["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(x=><b key={x}>{x}</b>)}</div><div className="finance-days">{Array.from({length:offset},(_,i)=><div className="finance-day blank" key={"b"+i}/>)}{Array.from({length:days},(_,i)=>{const d=i+1,v=byDay[d];return <div className={"finance-day"+(d===new Date().getDate()&&m===new Date().getMonth()&&year===new Date().getFullYear()?" today":"")} key={d}><b>{d}</b>{v&&<><small className="day-income">+{money(v.income)}</small><small className="day-expense">−{money(v.expense)}</small><small className={v.income-v.expense>=0?"day-margin positive":"day-margin negative"}>Net {money(v.income-v.expense)}</small></>}</div>})}</div></div>
+   <div className="calendar-legend"><span className="day-income">● Pemasukan</span><span className="day-expense">● Pengeluaran</span><span>Margin bersih per hari</span></div>
+  </section>
+  <section className="panel page-panel"><div className="panel-heading"><div><h3>Transaksi bulan ini</h3><p>{tx.length} transaksi tercatat · {monthTasks.length} tugas bertenggat</p></div></div><div className="table-wrap"><table><thead><tr><th>TANGGAL</th><th>TRANSAKSI</th><th>KATEGORI</th><th>NOMINAL</th></tr></thead><tbody>{[...tx].sort((a,b)=>new Date(b.dateISO)-new Date(a.dateISO)).map(t=><tr key={t.id}><td>{t.date}</td><td><b>{t.title}</b></td><td>{t.category}</td><td className={t.type==="income"?"positive":"negative"}>{t.type==="income"?"+":"−"}{money(t.amount)}</td></tr>)}</tbody></table>{!tx.length&&<p className="empty-state">Belum ada transaksi pada bulan ini.</p>}</div></section>
+ </div>;
+}
+function Analytics({transactions,totals,balance}) {
+ const [month,setMonth]=useState(()=>monthKey(new Date()));
+ const tx=transactions.filter(t=>t.dateISO&&monthKey(t.dateISO)===month);
+ const income=tx.filter(t=>t.type==="income").reduce((a,t)=>a+t.amount,0),expense=tx.filter(t=>t.type==="expense").reduce((a,t)=>a+t.amount,0),net=income-expense;
+ const previous=new Date(month+"-01T00:00:00");previous.setMonth(previous.getMonth()-1);const prevKey=monthKey(previous);
+ const prev=transactions.filter(t=>t.dateISO&&monthKey(t.dateISO)===prevKey);
+ const prevIncome=prev.filter(t=>t.type==="income").reduce((a,t)=>a+t.amount,0),prevExpense=prev.filter(t=>t.type==="expense").reduce((a,t)=>a+t.amount,0);
+ const categories=Object.entries(tx.filter(t=>t.type==="expense").reduce((a,t)=>{a[t.category]=(a[t.category]||0)+t.amount;return a;},{})).sort((a,b)=>b[1]-a[1]);
+ const savingsRate=income?net/income*100:0;
+ const insights=[];
+ if(!tx.length) insights.push("Belum ada transaksi pada bulan yang dipilih. Catat pemasukan dan pengeluaran agar analisis lebih akurat.");
+ else {
+  if(net<0) insights.push("Pengeluaran bulan ini lebih besar daripada pemasukan. Tinjau kategori pengeluaran terbesar dan tunda belanja non-esensial.");
+  else if(savingsRate>=20) insights.push("Margin positif dan rasio sisa uang mencapai "+Math.round(savingsRate)+"%. Pertahankan kebiasaan menyisihkan dana sebelum belanja.");
+  else insights.push("Margin masih positif, tetapi rasio sisa uang "+Math.round(savingsRate)+"%. Coba tetapkan target tabungan dan batas pengeluaran mingguan.");
+  if(categories[0]) insights.push("Kategori pengeluaran terbesar adalah "+categories[0][0]+" sebesar "+money(categories[0][1])+". Periksa transaksi di kategori ini untuk peluang penghematan.");
+  if(prev.length) insights.push("Dibanding bulan sebelumnya, pemasukan "+(income>=prevIncome?"naik":"turun")+" dan pengeluaran "+(expense>=prevExpense?"naik":"turun")+".");
+ }
+ return <><div className="analytics-toolbar"><div><span className="eyebrow">NANDOGET FINANCIAL COACH</span><h2>Analisis keuangan</h2><p>Insight otomatis berdasarkan transaksi akunmu, diperbarui saat data berubah.</p></div><input type="month" value={month} onChange={e=>setMonth(e.target.value)}/></div>
+ <div className="stats-grid"><Stat title="Pendapatan bulan ini" value={money(income)} note="Bulan terpilih" icon={ArrowDownRight} tone="green" trend="Masuk"/><Stat title="Pengeluaran bulan ini" value={money(expense)} note="Bulan terpilih" icon={ArrowUpRight} tone="orange" trend="Keluar"/><Stat title="Margin bersih" value={money(net)} note="Pendapatan − pengeluaran" icon={Wallet} tone="dark" trend={net>=0?"Positif":"Defisit"}/><Stat title="Rasio sisa uang" value={Math.round(savingsRate)+"%"} note="Margin / pendapatan" icon={PiggyBank} tone="purple" trend="Bulan ini"/></div>
+ <div className="analytics-grid"><section className="panel page-panel"><h3>AI Financial Coach · Insight otomatis</h3><p className="chart-caption">Coach saat ini memakai aturan analisis lokal dari data pribadimu; belum memakai model AI eksternal atau mengirim data ke layanan lain.</p><div className="coach-insights">{insights.map((x,i)=><div className="coach-insight" key={i}><span>{i+1}</span><p>{x}</p></div>)}</div></section>
+ <section className="panel page-panel"><h3>Pengeluaran per kategori</h3>{categories.map(([name,value])=><div className="category-row" key={name}><div><b>{name}</b><strong>{money(value)}</strong></div><div className="category-track"><i style={{width:(expense?value/expense*100:0)+"%"}}/></div></div>)}{!categories.length&&<p className="empty-state">Belum ada pengeluaran bulan ini.</p>}</section></div>
+ <section className="panel page-panel"><div className="panel-heading"><div><h3>Ringkasan sepanjang waktu</h3><p>Seluruh transaksi akun, bukan hanya bulan terpilih.</p></div></div><div className="month-kpis"><div><small>Total pemasukan</small><b className="positive">{money(totals.income)}</b></div><div><small>Total pengeluaran</small><b className="negative">{money(totals.expense)}</b></div><div><small>Saldo bersih tercatat</small><b>{money(balance)}</b></div></div></section></>;
+}
 export default App;
