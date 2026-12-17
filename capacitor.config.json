@@ -1,0 +1,6 @@
+{
+  "appId": "com.nandoget.app",
+  "appName": "NandoGet",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
