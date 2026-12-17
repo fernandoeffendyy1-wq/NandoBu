@@ -257,4 +257,5 @@ function ProfileModal({session,onClose,onSaved}) {
   async function save(e){e.preventDefault();setBusy(true);setError("");setMessage("");const {error}=await supabase.auth.updateUser({data:{full_name:name.trim()}});setBusy(false);if(error)setError(error.message);else{setMessage("Profil berhasil diperbarui.");onSaved();}}
   return <div className="modal-backdrop" onClick={onClose}><form className="modal" onSubmit={save} onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">AKUN NANDOGET</span><h2>Profil saya</h2></div><button type="button" className="icon-btn" onClick={onClose}><X size={19}/></button></div><label>Nama tampilan<input value={name} onChange={e=>setName(e.target.value)} placeholder="Nama kamu"/></label><label>Email akun<input value={session.user.email || ""} disabled readOnly/></label><button className="primary-btn full-btn" type="submit" disabled={busy}>{busy?"Menyimpan...":"Simpan profil"}</button>{error&&<div className="auth-error">{error}</div>}{message&&<div className="auth-message">{message}</div>}</form></div>;
 }
-\nexport default App;
+
+export default App;
