@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard, ArrowLeftRight, CalendarDays, KanbanSquare, ListTodo,
   ChartNoAxesCombined, Wallet, Settings, Search, Bell, Plus, ArrowUpRight,
@@ -24,13 +24,26 @@ const nav = [
 
 const money = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n);
 
+function useStoredState(key, fallback) {
+  const [value, setValue] = useState(() => {
+    try { const saved = localStorage.getItem(key); return saved ? JSON.parse(saved) : fallback; }
+    catch { return fallback; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem(key, JSON.stringify(value)); }
+    catch (error) { console.warn("NandoGet: data could not be saved in this browser.", error); }
+  }, [key, value]);
+  return [value, setValue];
+}
+
 function App() {
   const [active, setActive] = useState("Ringkasan");
-  const [transactions, setTransactions] = useState(initialTransactions);
+  const [transactions, setTransactions] = useStoredState("nandoget:transactions:v1", initialTransactions);
   const [showForm, setShowForm] = useState(false);
   const [mobileNav, setMobileNav] = useState(false);
+  const [newTask, setNewTask] = useState("");
   const [form, setForm] = useState({ title: "", amount: "", type: "expense", category: "Kebutuhan" });
-  const [tasks, setTasks] = useState([
+  const [tasks, setTasks] = useStoredState("nandoget:tasks:v1", [
     { id: 1, title: "Catat pengeluaran hari ini", done: true, due: "Hari ini" },
     { id: 2, title: "Evaluasi anggaran mingguan", done: false, due: "Besok" },
     { id: 3, title: "Sisihkan dana tabungan", done: false, due: "20 Des" },
@@ -54,6 +67,13 @@ function App() {
     setTasks(tasks.map(t => t.id === id ? { ...t, done: !t.done } : t));
   }
 
+  function addTask(e) {
+    e.preventDefault();
+    if (!newTask.trim()) return;
+    setTasks([{ id: Date.now(), title: newTask.trim(), done: false, due: "Hari ini" }, ...tasks]);
+    setNewTask("");
+  }
+
   const pageTitle = active === "Ringkasan" ? "Ringkasan keuangan" : active;
   return (
     <div className="app-shell">
@@ -72,7 +92,7 @@ function App() {
           <div className="page-heading"><div><div className="eyebrow">KAMIS, 17 DESEMBER 2026</div><h1>{pageTitle}</h1><p>Kelola uang dengan lebih sadar. Sedikit demi sedikit, jadi lebih baik.</p></div><button className="primary-btn" onClick={() => setShowForm(true)}><Plus size={17}/> Tambah transaksi</button></div>
           {active === "Ringkasan" ? <Dashboard totals={totals} balance={balance} transactions={transactions} tasks={tasks} onToggleTask={toggleTask} onAdd={() => setShowForm(true)} /> :
             active === "Transaksi" ? <Transactions transactions={transactions} onAdd={() => setShowForm(true)} /> :
-            active === "To-do list" ? <Todo tasks={tasks} onToggle={toggleTask} /> :
+            active === "To-do list" ? <Todo tasks={tasks} onToggle={toggleTask} newTask={newTask} setNewTask={setNewTask} onAdd={addTask} /> :
             active === "Kanban" ? <Kanban /> :
             active === "Kalender" ? <Calendar /> : <Analytics totals={totals} balance={balance} />}
         </div>
@@ -101,7 +121,7 @@ function Stat({title,value,note,icon:Icon,tone,trend}) { return <div className="
 
 function Transactions({ transactions, onAdd }) { return <div className="panel page-panel"><div className="panel-heading"><div><h3>Semua transaksi</h3><p>Catatan pemasukan dan pengeluaran</p></div><button className="primary-btn" onClick={onAdd}><Plus size={16}/> Transaksi baru</button></div><div className="table-wrap"><table><thead><tr><th>TRANSAKSI</th><th>KATEGORI</th><th>TANGGAL</th><th>NOMINAL</th></tr></thead><tbody>{transactions.map(t=><tr key={t.id}><td><b>{t.title}</b></td><td>{t.category}</td><td>{t.date}</td><td className={t.type==="income"?"positive":"amount"}>{t.type==="income"?"+":"−"}{money(t.amount)}</td></tr>)}</tbody></table></div></div>; }
 
-function Todo({tasks,onToggle}) { return <div className="panel page-panel"><div className="panel-heading"><div><h3>Fokus hari ini</h3><p>Selesaikan satu per satu, tidak perlu terburu-buru.</p></div><span className="task-badge">{tasks.filter(t=>t.done).length} selesai</span></div><div className="task-list large">{tasks.map(t=><button className="task-row" key={t.id} onClick={()=>onToggle(t.id)}><span className={t.done?"task-check checked":"task-check"}>{t.done&&<Check size={12}/>}</span><span className={t.done?"task-title completed":"task-title"}>{t.title}<small><Clock3 size={12}/>{t.due}</small></span></button>)}</div></div>; }
+function Todo({tasks,onToggle,newTask,setNewTask,onAdd}) { return <div className="panel page-panel"><div className="panel-heading"><div><h3>Fokus hari ini</h3><p>Selesaikan satu per satu, tidak perlu terburu-buru.</p></div><span className="task-badge">{tasks.filter(t=>t.done).length} dari {tasks.length} selesai</span></div><form className="task-create" onSubmit={onAdd}><input aria-label="Tugas baru" placeholder="Tulis tugas keuangan baru..." value={newTask} onChange={e=>setNewTask(e.target.value)}/><button className="primary-btn" type="submit"><Plus size={15}/> Tambah tugas</button></form><div className="task-list large">{tasks.map(t=><button className="task-row" key={t.id} onClick={()=>onToggle(t.id)}><span className={t.done?"task-check checked":"task-check"}>{t.done&&<Check size={12}/>}</span><span className={t.done?"task-title completed":"task-title"}>{t.title}<small><Clock3 size={12}/>{t.due}</small></span></button>)}</div></div>; }
 
 function Kanban() { const cols=[["Perlu dilakukan",["Review pengeluaran minggu ini","Buat anggaran Januari"]],["Sedang berjalan",["Kumpulkan dana darurat"]],["Selesai",["Catat transaksi kemarin"]]]; return <div className="kanban-grid">{cols.map(([name,cards],i)=><div className="kanban-column" key={name}><div className="kanban-title"><span><i className={`kanban-dot dot-${i}`}/>{name}</span><b>{cards.length}</b></div>{cards.map(c=><div className="kanban-card" key={c}><span className="eyebrow">KEUANGAN PRIBADI</span><b>{c}</b><small><CalendarDays size={13}/> Desember 2026</small></div>)}<button className="add-task"><Plus size={14}/> Tambah kartu</button></div>)}</div>; }
 
