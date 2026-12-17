@@ -122,3 +122,47 @@ td,th{padding:14px}
 .notification-item small{font-size:9px;color:#89958c}
 .notification-symbol{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#eef5e8;color:#648a4c}
 @media(max-width:700px){.settings-layout{grid-template-columns:1fr}.notification-popover{right:12px;top:66px}.setting-row{padding:14px 0}}
+
+
+/* Global search and four-stage Kanban board */
+.global-search-backdrop{position:fixed;inset:0;z-index:20;background:#101a1480;backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;padding:12vh 16px 20px}
+.global-search-panel{width:min(620px,100%);max-height:75vh;overflow:auto;background:#fff;border:1px solid #e5ece2;border-radius:16px;box-shadow:0 24px 80px #101a1440;padding:14px}
+.global-search-input{display:flex;align-items:center;gap:11px;padding:7px 9px 13px;border-bottom:1px solid #edf1ec;color:#7d8b80}
+.global-search-input input{flex:1;min-width:0;border:0;outline:0;font-size:14px;color:#26372b;background:transparent}
+.global-search-input button{border:0;background:#f2f5f0;border-radius:7px;width:30px;height:30px;display:grid;place-items:center;color:#69766d}
+.search-hint{padding:15px 8px;color:#879389;font-size:11px}
+.search-results-label{padding:14px 8px 6px;color:#98a398;font-size:9px;font-weight:800;letter-spacing:1px}
+.search-result{width:100%;display:flex;align-items:center;gap:11px;padding:10px 8px;border:0;border-radius:9px;background:#fff;text-align:left;color:#435147}
+.search-result:hover{background:#f5f8f2}
+.search-result>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}
+.search-result b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.search-result small{font-size:9px;color:#8c988f;text-transform:capitalize}
+.search-result-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:9px;background:#eff5e9;color:#6c914e}
+.kanban-board-wrap{display:grid;gap:17px}
+.kanban-board-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.kanban-board-heading h2{font:800 20px Manrope,sans-serif;color:#26372b;margin:6px 0 4px}
+.kanban-board-heading p{font-size:10px;color:#89958c;margin:0;line-height:1.6}
+.kanban-grid.kanban-four{grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;align-items:start;overflow-x:auto;padding:2px 2px 12px}
+.kanban-four .kanban-column{min-height:420px;padding:13px;background:#f0f3ee;border:1px solid #e5ebe2}
+.kanban-four .kanban-title{align-items:flex-start;min-height:46px;margin-bottom:12px}
+.kanban-four .kanban-title>span{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.kanban-four .kanban-title>span>span{display:grid;gap:4px;font-size:10px;text-transform:uppercase;letter-spacing:.35px;line-height:1.35}
+.kanban-four .kanban-title small{font-size:9px;font-weight:400;letter-spacing:0;text-transform:none;color:#8b978e}
+.kanban-four .kanban-title>b{background:#e3e9df;padding:3px 7px;border-radius:20px}
+.kanban-stage-backlog{border-top:3px solid #e6c84e!important}
+.kanban-stage-in_progress{border-top:3px solid #78b86d!important}
+.kanban-stage-validate{border-top:3px solid #e8a34d!important}
+.kanban-stage-complete{border-top:3px solid #b77bc0!important}
+.kanban-cards{display:grid;gap:10px}
+.kanban-four .kanban-card{padding:13px;border:1px solid #e6ebe3;box-shadow:0 3px 12px #2030200a;cursor:grab;gap:9px}
+.kanban-four .kanban-card:active{cursor:grabbing}
+.kanban-card-top{display:flex;align-items:center;justify-content:space-between}
+.kanban-card-top .eyebrow{font-size:8px}
+.kanban-grip{font-size:18px;line-height:1;color:#aab5a9;cursor:grab}
+.kanban-four .kanban-card>b{font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.kanban-four .kanban-card>small{font-size:9px}
+.kanban-move-label{display:grid;gap:5px;padding-top:8px;border-top:1px solid #f0f3ef;font-size:8px;color:#98a398}
+.kanban-move-label select{width:100%;border:1px solid #e7ece4;background:#fafcf9;border-radius:7px;padding:7px;font-size:9px;color:#59675c}
+.kanban-empty{border:1px dashed #d9e1d5;border-radius:9px;padding:20px 8px;text-align:center;color:#a0aaa0;font-size:9px}
+@media(max-width:900px){.kanban-grid.kanban-four{grid-template-columns:repeat(4,minmax(235px,1fr))}}
+@media(max-width:600px){.global-search-backdrop{padding:9vh 10px 15px}.global-search-panel{border-radius:13px}.kanban-board-heading{align-items:flex-start}.kanban-board-heading h2{font-size:18px}.kanban-grid.kanban-four{grid-template-columns:repeat(4,minmax(250px,78vw));margin-right:-14px;padding-right:14px}.kanban-four .kanban-column{min-height:390px}}
