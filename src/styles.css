@@ -14,3 +14,90 @@
 
 /* Monthly finance calendar and financial coach */
 .month-page{display:grid;gap:15px}.month-summary{background:#fff;border:1px solid #e9eee8;border-radius:11px;padding:20px}.month-summary-head,.analytics-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}.month-summary h2,.analytics-toolbar h2{font:800 21px Manrope,sans-serif;color:#29382d;margin:7px 0 0;text-transform:capitalize}.month-nav{display:flex;align-items:center;gap:6px}.month-nav button{border:1px solid #e5ebe3;background:#fff;border-radius:6px;padding:8px 11px;color:#526255;font-size:10px}.month-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}.month-kpis>div{display:grid;gap:7px;background:#f8faf7;border:1px solid #edf1ec;border-radius:8px;padding:13px;min-width:0}.month-kpis small{font-size:10px;color:#839087}.month-kpis b{font:700 15px Manrope,sans-serif;overflow-wrap:anywhere}.positive,.day-income{color:#5b9148!important}.negative,.day-expense{color:#c36b58!important}.finance-calendar{margin-top:17px}.finance-weekdays,.finance-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.finance-weekdays b{text-align:center;padding:10px 3px;color:#89958c;font-size:10px}.finance-day{min-height:88px;border:1px solid #edf1ec;padding:7px;display:flex;flex-direction:column;gap:4px;min-width:0}.finance-day.blank{background:#fafbf9}.finance-day> b{font-size:10px;color:#48564b}.finance-day.today{background:#f3f8ed;outline:1px solid #a9c887;outline-offset:-1px}.finance-day small{font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day-margin{color:#728074}.calendar-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:9px;color:#89958c}.analytics-toolbar{margin-bottom:17px}.analytics-toolbar p{font-size:10px;color:#8a968d;margin:6px 0 0}.analytics-toolbar input{border:1px solid #e2e9e0;border-radius:7px;padding:9px;color:#4c5a50;background:#fff}.analytics-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(250px,1fr);gap:15px;margin-top:15px}.coach-insights{display:grid;gap:10px;margin-top:17px}.coach-insight{display:flex;gap:11px;align-items:flex-start;border:1px solid #edf1ec;border-radius:8px;padding:12px}.coach-insight>span{width:22px;height:22px;display:grid;place-items:center;flex:none;border-radius:50%;background:#edf5e7;color:#5b8147;font-size:10px;font-weight:700}.coach-insight p{margin:2px 0 0;font-size:10px;line-height:1.6;color:#5f6c62}.category-row{margin-top:17px}.category-row>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:10px;color:#6d7a70}.category-row strong{color:#3b493f}.category-track{height:6px;background:#edf1ec;border-radius:10px;margin-top:7px;overflow:hidden}.category-track i{display:block;height:100%;background:#a8c879;border-radius:10px}@media(max-width:700px){.month-summary-head,.analytics-toolbar{align-items:flex-start;flex-direction:column}.month-nav{align-self:stretch}.month-nav button{flex:1}.month-kpis{grid-template-columns:1fr}.finance-day{min-height:64px;padding:5px 3px}.finance-day small{font-size:7px}.analytics-grid{grid-template-columns:1fr}.month-kpis b{font-size:14px}}
+
+
+/* NandoGet modern responsive visual refresh */
+:root{
+  color-scheme:light;
+  --ng-ink:#17251c;--ng-muted:#78867c;--ng-line:#e7ede5;--ng-surface:#ffffff;
+  --ng-canvas:#f4f7f2;--ng-accent:#b9e477;--ng-accent-ink:#26391f;
+}
+html{scroll-behavior:smooth}
+body{background:var(--ng-canvas);color:var(--ng-ink)}
+button{transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease,box-shadow .18s ease}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #b9e47788;outline-offset:2px}
+.app-shell{background:radial-gradient(ellipse at 82% 0%,#eaf3e4 0,transparent 34%),var(--ng-canvas)}
+.sidebar{background:linear-gradient(180deg,#142219 0%,#101a14 100%);box-shadow:8px 0 30px #1320170a}
+.brand{padding-bottom:32px}
+.brand-mark{border-radius:11px;box-shadow:0 5px 15px #b9e47725}
+.nav-item{border-radius:10px;padding:12px 13px}
+.nav-item:hover{transform:translateX(2px)}
+.nav-item.active{background:linear-gradient(90deg,#314832,#26392b);box-shadow:inset 3px 0 #c5ed86}
+.main-area{min-width:0}
+.topbar{position:sticky;top:0;z-index:3;background:#ffffffed;backdrop-filter:blur(14px);border-bottom:1px solid #e8eee6}
+.content{padding-top:34px}
+.page-heading{margin-bottom:25px}
+.page-heading h1{font-size:clamp(24px,3vw,31px);letter-spacing:-1.1px}
+.page-heading p{line-height:1.6}
+.primary-btn{background:linear-gradient(135deg,#243b2a,#17291d);border-radius:10px;padding:12px 17px;box-shadow:0 5px 14px #1a2b1d18}
+.primary-btn:hover{background:#355438;transform:translateY(-1px);box-shadow:0 8px 18px #1a2b1d20}
+.stat-card,.panel,.month-summary{border:1px solid var(--ng-line);border-radius:15px;box-shadow:0 5px 22px #243b2a08}
+.stat-card{padding:19px}
+.stat-card>strong{font-size:clamp(17px,2vw,22px);letter-spacing:-.8px}
+.stat-icon{border-radius:10px}
+.panel{padding:21px}
+.panel-heading h3{font-size:14px;letter-spacing:-.2px}
+.transaction-row,.task-row{transition:background .15s ease}
+.transaction-row:hover,.task-row:hover{background:#f8faf6}
+.transaction-icon{border-radius:10px}
+.task-check{border-radius:6px}
+.page-panel{min-height:240px}
+.table-wrap{border:1px solid #edf1eb;border-radius:10px}
+table{min-width:560px}
+th{background:#f8faf7}
+td,th{padding:14px}
+.modal{border:1px solid #e8eee5;border-radius:18px;box-shadow:0 25px 90px #0b160f40}
+.modal input,.modal select,.auth-card input,.task-create input,.invest-form input,.watch-add input{border-radius:9px}
+.month-summary{padding:22px}
+.month-summary h2,.analytics-toolbar h2{font-size:clamp(21px,2.5vw,27px);letter-spacing:-.8px}
+.month-kpis>div{background:linear-gradient(145deg,#fbfdf9,#f5f8f2);border-radius:11px;padding:16px}
+.month-nav button{border-radius:9px;padding:10px 14px}
+.month-nav button:hover{background:#eef5e8;border-color:#cfe1bd}
+.finance-day{border-color:#edf1eb;border-radius:5px;transition:background .15s ease}
+.finance-day:not(.blank):hover{background:#f5f9ef}
+.finance-day.today{border-radius:7px}
+.coach-insight{border-radius:11px;background:#fcfdfb}
+.kanban-column{border-radius:13px;background:#f0f4ed}
+.kanban-card{border-radius:11px;box-shadow:0 3px 12px #1b2b2008}
+.auth-screen{background:radial-gradient(circle at 20% 15%,#e3efd9,transparent 35%),#f4f7f2}
+.auth-card{border-radius:20px;box-shadow:0 20px 70px #20302012;padding:36px}
+.invest-hero{border-radius:16px;background:radial-gradient(circle at 90% 0%,#344d37,#17251c 60%)}
+.invest-stats>div,.watch-card{border-radius:12px;box-shadow:0 4px 16px #243b2a06}
+@media(max-width:760px){
+  .topbar{padding:0 14px}
+  .content{padding:23px 14px 36px}
+  .page-heading{gap:12px}
+  .page-heading h1{font-size:25px}
+  .page-heading .primary-btn{width:100%;min-height:48px}
+  .stats-grid{gap:10px}
+  .stat-card{padding:14px 12px;border-radius:13px}
+  .stat-card>strong{font-size:clamp(14px,4vw,18px);white-space:normal;overflow-wrap:anywhere}
+  .panel,.month-summary{padding:16px;border-radius:14px}
+  .month-kpis{grid-template-columns:1fr}
+  .month-kpis>div{padding:14px}
+  .finance-day{min-height:67px;padding:6px 4px;overflow:hidden}
+  .finance-day> b{font-size:10px}
+  .finance-day small{font-size:7px}
+  .calendar-legend{gap:9px}
+  .table-wrap{margin-left:-2px;margin-right:-2px}
+  .auth-card{padding:27px 22px}
+}
+@media(max-width:380px){
+  .content{padding-left:11px;padding-right:11px}
+  .stat-card{padding:12px 10px}
+  .finance-day{min-height:58px}
+  .finance-day small{font-size:6px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
