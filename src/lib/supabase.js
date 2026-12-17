@@ -1,13 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+// The publishable key is intended for browser use. Database access is protected by RLS.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || "https://zfwpyexvifehrhvuhlmz.supabase.co";
+const supabasePublishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_vLhBeqFOhm3G6yhoYAshbQ_SFEsCPdl";
 
-if (!supabaseUrl || !supabasePublishableKey) {
-  console.warn("NandoGet: set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in your deployment environment.");
-}
-
-export const supabase = createClient(
-  supabaseUrl || "https://placeholder.supabase.co",
-  supabasePublishableKey || "placeholder-publishable-key"
-);
+export const supabase = createClient(supabaseUrl, supabasePublishableKey);
