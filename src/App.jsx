@@ -6,6 +6,7 @@ import {
   Check, Clock3, PiggyBank, LogOut, LoaderCircle
 } from "lucide-react";
 import { supabase } from "./lib/supabase";
+import Investment from "./Investment.jsx";
 
 const nav = [
   { label: "Ringkasan", icon: LayoutDashboard },
@@ -14,6 +15,7 @@ const nav = [
   { label: "Kanban", icon: KanbanSquare },
   { label: "To-do list", icon: ListTodo },
   { label: "Analisis", icon: ChartNoAxesCombined },
+  { label: "Investasi", icon: ChartNoAxesCombined },
 ];
 const money = (n) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(n || 0));
 const dateLabel = (value) => new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", year: "numeric" }).format(new Date(value));
@@ -139,7 +141,7 @@ function App() {
             active === "Transaksi" ? <Transactions transactions={transactions} onAdd={() => setShowForm(true)} /> :
             active === "To-do list" ? <Todo tasks={tasks} onToggle={toggleTask} newTask={newTask} setNewTask={setNewTask} onAdd={addTask} /> :
             active === "Kanban" ? <Kanban tasks={tasks} /> :
-            active === "Kalender" ? <Calendar transactions={transactions} tasks={tasks} /> : <Analytics totals={totals} balance={balance} />}
+            active === "Kalender" ? <Calendar transactions={transactions} tasks={tasks} /> : active === "Investasi" ? <Investment userId={session.user.id} /> : <Analytics totals={totals} balance={balance} />}
         </div>
       </main>
       {showForm && <div className="modal-backdrop" onClick={() => setShowForm(false)}><form className="modal" onSubmit={addTransaction} onClick={e => e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">CATAT KEUANGAN</span><h2>Transaksi baru</h2></div><button type="button" className="icon-btn" onClick={() => setShowForm(false)}><X size={19}/></button></div><div className="type-switch"><button type="button" className={form.type === "expense" ? "selected expense" : ""} onClick={() => setForm({...form,type:"expense"})}>Pengeluaran</button><button type="button" className={form.type === "income" ? "selected income" : ""} onClick={() => setForm({...form,type:"income"})}>Pemasukan</button></div><label>Nama transaksi<input autoFocus required placeholder="Contoh: Makan siang" value={form.title} onChange={e => setForm({...form,title:e.target.value})}/></label><label>Nominal (Rp)<input type="number" min="1" required placeholder="0" value={form.amount} onChange={e => setForm({...form,amount:e.target.value})}/></label><label>Kategori<select value={form.category} onChange={e => setForm({...form,category:e.target.value})}><option>Kebutuhan</option><option>Tagihan</option><option>Transportasi</option><option>Hiburan</option><option>Kesehatan</option><option>Pendidikan</option><option>Investasi</option><option>Pemasukan</option></select></label><button className="primary-btn full-btn" type="submit"><Plus size={17}/> Simpan transaksi</button></form></div>}
