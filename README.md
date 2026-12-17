@@ -1,0 +1,2 @@
+# NandoBu
+Aplikasi pengelola keuangan 
