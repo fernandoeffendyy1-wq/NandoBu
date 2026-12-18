@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://fernandoeffendyy1-wq.github.io/NandoBu/sitemap.xml
